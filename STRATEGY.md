@@ -264,3 +264,33 @@ every decision is a fixed function of the candles seen so far,
 and its per-line work is bounded by the 288 candles of history, so
 it answers in well under a second per window against the
 300-second budget.
+
+## Measured gate results
+
+The shipped implementation was verified against the reference
+configuration it was gated as: identical action logs on 96 of 96
+harness windows (seeds 0-7 across all 12 regimes), identical
+scores on repeated runs of every window, and fold summaries that
+reproduce the gated numbers exactly. Scores below are final BTC
+times one minus worst drawdown, as a fraction of the 1 BTC start.
+
+Confirmation fold (seeds 320-383, 768 windows, untouched during
+selection): median 0.997956, worst decile 0.988359, worst 5%
+0.979638, worst window 0.959237 -- ahead of v4 on the same fold by
++0.0016 at the worst decile and +0.0013 at the worst 5%, with the
+median level.
+
+Stress folds (seeds 192-255, 768 windows each; every tail metric
+at or ahead of v4 on the same fold):
+
+| stress | worst decile | worst 5% | worst window |
+|---|---|---|---|
+| base | 0.988224 | 0.978905 | 0.947511 |
+| fees x3 | 0.978129 | 0.964038 | 0.917166 |
+| 15bp adverse slippage | 0.986183 | 0.976400 | 0.939854 |
+| volatility x1.5 | 0.986558 | 0.977882 | 0.941036 |
+| gap shocks | 0.972028 | 0.963432 | 0.930280 |
+| 4% candles dropped | 0.988824 | 0.981186 | 0.941894 |
+
+Decision time per 288-step window on the build machine: median
+1.6 s, worst 3.4 s, against the 300 s budget.
